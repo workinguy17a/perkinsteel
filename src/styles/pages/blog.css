@@ -892,6 +892,28 @@ a.blog-detail-category:hover {
 }
 
 
+/* Social icons pasted into WordPress content often arrive as SVGs without
+   intrinsic dimensions, which makes browsers render them at a huge default. */
+.blog-content p:has(> svg) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.blog-content p:has(> svg) > br {
+    display: none;
+}
+
+.blog-content p > svg {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    max-width: 100%;
+    vertical-align: middle;
+}
+
+
 /* WORDPRESS FIGURE */
 
 .blog-content figure {

@@ -2,7 +2,6 @@ export async function graphqlFetch<T>(
   query: string,
   variables?: Record<string, unknown>
 ): Promise<T> {
-  console.log("GraphQL variables:", variables);
   const response = await fetch(
     process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT!,
     {
@@ -14,8 +13,10 @@ export async function graphqlFetch<T>(
         query,
         variables,
       }),
-      // Good default for Next.js App Router
-      cache: "no-store",
+      // Catalog and CMS content can be briefly cached between navigations.
+      // Keep this helper limited to public GraphQL reads; transactional data
+      // uses dedicated no-store endpoints instead.
+      next: { revalidate: 60, tags: ["woocommerce-catalog"] },
     }
   );
 

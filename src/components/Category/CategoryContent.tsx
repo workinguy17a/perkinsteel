@@ -81,7 +81,6 @@ const sortedProducts = useMemo(() => {
     start + productsPerPage
   );
 }, [sortedProducts, currentPage]);
-console.log(products.map(p => p.price));
   return (
     <section className="cat-pro-section w-full">
       <div className="max-w-7xl mx-auto px-4">
