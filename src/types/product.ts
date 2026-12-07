@@ -32,6 +32,8 @@ export interface Product {
   categorySlugs?: string[];
 
   stockStatus?: "instock" | "outofstock";
+  productType?: string;
+  giftCardOptions?: GiftCardOption[];
 
   // Product detail
   description?: string;
@@ -57,6 +59,13 @@ export interface Product {
     title: string;
     text: string;
   }[];
+}
+
+export interface GiftCardOption {
+  variationId: number;
+  value: string;
+  amount: number;
+  label: string;
 }
 
 export interface ProductImage {

@@ -8,7 +8,11 @@ import { useRouter } from "next/navigation";
 import { Product } from "@/types/product";
 import CartService from "@/services/cart.service";
 import RelatedProducts from "./RelatedProducts";
-import ProductActionButton, { isKnifeProduct } from "./ProductActionButton";
+import ProductActionButton, {
+  isGiftCardProduct,
+  isKnifeProduct,
+} from "./ProductActionButton";
+import GiftCardPurchaseForm from "./GiftCardPurchaseForm";
 
 interface ProductDetailProps {
   product: Product;
@@ -33,6 +37,7 @@ const [activeTab, setActiveTab] = useState<
   "description" | "specifications" | "shipping" | "reviews"
 >("description");
 const isKnife = isKnifeProduct(product);
+const isGiftCard = isGiftCardProduct(product);
 
 const handleBuyNow = async () => {
   try {
@@ -353,12 +358,15 @@ const visibleThumbnails = gallery.slice(
 
 
                 {/* PRICE */}
-                {isKnife && <div className="product-detail-price">
+                {(isKnife || isGiftCard) && <div className="product-detail-price">
 
-                    {product.salePrice &&
-                    product.regularPrice &&
-                    product.salePrice <
-                        product.regularPrice ? (
+                    {isGiftCard ? (
+                        <span className="product-sale-price">
+                            From {product.currency}{product.price.toFixed(2)}
+                        </span>
+                    ) : product.salePrice &&
+                      product.regularPrice &&
+                      product.salePrice < product.regularPrice ? (
 
                         <>
                             <span className="product-sale-price">
@@ -405,6 +413,11 @@ const visibleThumbnails = gallery.slice(
                 ========================================= */}
 
                 <div className="product-purchase-area">
+
+                    {isGiftCard ? (
+                        <GiftCardPurchaseForm product={product} />
+                    ) : (
+                    <>
 
                     {isKnife && (
                         <label className="product-quantity-label">
@@ -488,6 +501,9 @@ const visibleThumbnails = gallery.slice(
                         <p className="product-cart-error" role="alert">
                             {buyNowError}
                         </p>
+                    )}
+
+                    </>
                     )}
 
 

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Product } from "@/types/product";
-import ProductActionButton, { isKnifeProduct } from "./ProductActionButton";
+import ProductActionButton, { isPurchasableProduct } from "./ProductActionButton";
 
 
 interface Props {
@@ -65,7 +65,7 @@ export default function ProductCard({
                 <div className="price-add-cart">
 
                     {/* PRICE */}
-                    {isKnifeProduct(product) && <div className="prd-price">
+                    {isPurchasableProduct(product) && <div className="prd-price">
 
                         {hasSale ? (
                             <>

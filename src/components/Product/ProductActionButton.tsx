@@ -16,11 +16,26 @@ interface Props {
 }
 
 export function isKnifeProduct(product: Product) {
+  const productCategorySlugs = product.categorySlugs?.map((slug) =>
+    slug.toLowerCase()
+  ) ?? [];
+
   return (
-    (product.categorySlugs?.some(
-      (slug) => slug.toLowerCase() === "knives"
-    ) ?? false) || product.category?.toLowerCase() === "knives"
+    productCategorySlugs.includes("knives") ||
+    product.category?.toLowerCase() === "knives"
   );
+}
+
+export function isGiftCardProduct(product: Product) {
+  return (
+    product.productType?.toLowerCase() === "pw-gift-card" ||
+    product.categorySlugs?.some((slug) => slug.toLowerCase() === "gift-card") ||
+    product.category?.toLowerCase() === "gift card"
+  );
+}
+
+export function isPurchasableProduct(product: Product) {
+  return isKnifeProduct(product) || isGiftCardProduct(product);
 }
 
 export default function ProductActionButton({
@@ -69,11 +84,19 @@ export default function ProductActionButton({
     }
   };
 
-  const isKnife = isKnifeProduct(product);
+  const isPurchasable = isPurchasableProduct(product);
+  const isGiftCard = isGiftCardProduct(product);
 
   return (
     <>
-      {isKnife ? (
+      {isGiftCard ? (
+        <Link
+          href={`/product/${product.slug}`}
+          className={className}
+        >
+          Choose Amount
+        </Link>
+      ) : isPurchasable ? (
         <button
           type="button"
           onClick={handleAddToCart}

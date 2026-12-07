@@ -136,6 +136,50 @@ class CartService {
     return data;
   }
 
+  async addGiftCard(
+    productId: number,
+    variationValue: string,
+    amount: number,
+    recipientEmail: string,
+    senderName: string,
+    message: string
+  ) {
+    let token = this.getStoredToken();
+    if (!token) {
+      await this.getCart();
+      token = this.getStoredToken();
+    }
+
+    const response = await fetch("/api/cart", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { "Cart-Token": token } : {}),
+      },
+      body: JSON.stringify({
+        action: "addGiftCard",
+        id: productId,
+        variationValue,
+        amount,
+        recipientEmail,
+        senderName,
+        message,
+      }),
+      cache: "no-store",
+    });
+
+    const cartToken = response.headers.get("Cart-Token");
+    this.saveToken(cartToken);
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data?.message ?? "Unable to add gift card to cart");
+    }
+
+    this.notifyCartUpdated(data);
+    return data;
+  }
+
   async updateItem(
   key: string,
   quantity: number

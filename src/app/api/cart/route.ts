@@ -1,6 +1,38 @@
 const STORE_API =
   "https://admin.perkinssteel.com/wp-json/wc/store/v1";
 
+function appendFormValue(
+  params: URLSearchParams,
+  key: string,
+  value: unknown
+) {
+  if (Array.isArray(value)) {
+    value.forEach((item, index) =>
+      appendFormValue(params, `${key}[${index}]`, item)
+    );
+    return;
+  }
+
+  if (value && typeof value === "object") {
+    Object.entries(value).forEach(([childKey, childValue]) =>
+      appendFormValue(params, `${key}[${childKey}]`, childValue)
+    );
+    return;
+  }
+
+  if (value !== undefined && value !== null) {
+    params.append(key, String(value));
+  }
+}
+
+function encodeFormBody(payload: Record<string, unknown>) {
+  const params = new URLSearchParams();
+  Object.entries(payload).forEach(([key, value]) =>
+    appendFormValue(params, key, value)
+  );
+  return params.toString();
+}
+
 export async function GET(request: Request) {
   const cartToken = request.headers.get("Cart-Token");
 
@@ -38,6 +70,7 @@ export async function POST(request: Request) {
 
     let endpoint = "";
     let payload: any = {};
+    let formEncoded = false;
 
     if (body.action === "add") {
       endpoint = "/cart/add-item";
@@ -45,6 +78,41 @@ export async function POST(request: Request) {
       payload = {
         id: Number(body.id),
         quantity: Number(body.quantity ?? 1),
+      };
+    }
+
+    if (body.action === "addGiftCard") {
+      const recipientEmail = String(body.recipientEmail ?? "").trim();
+      const senderName = String(body.senderName ?? "").trim();
+      const amount = Number(body.amount);
+      const variationValue = String(body.variationValue ?? "").trim();
+
+      if (
+        !Number.isInteger(Number(body.id)) ||
+        !variationValue ||
+        !Number.isFinite(amount) ||
+        amount <= 0 ||
+        !senderName ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail)
+      ) {
+        return Response.json(
+          { message: "Select a gift card amount and enter valid recipient and sender details." },
+          { status: 400 }
+        );
+      }
+
+      endpoint = "/cart/add-item";
+      formEncoded = true;
+      payload = {
+        id: Number(body.id),
+        quantity: 1,
+        variation: [
+          { attribute: "Gift Card Amount", value: variationValue },
+        ],
+        pw_gift_card_amount: String(amount),
+        pw_gift_card_to: recipientEmail,
+        pw_gift_card_from: senderName,
+        pw_gift_card_message: String(body.message ?? "").slice(0, 500),
       };
     }
 
@@ -100,14 +168,18 @@ export async function POST(request: Request) {
       {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
+          "Content-Type": formEncoded
+            ? "application/x-www-form-urlencoded"
+            : "application/json",
           ...(cartToken
             ? {
                 "Cart-Token": cartToken,
               }
             : {}),
         },
-        body: JSON.stringify(payload),
+        body: formEncoded
+          ? encodeFormBody(payload)
+          : JSON.stringify(payload),
         cache: "no-store",
       }
     );

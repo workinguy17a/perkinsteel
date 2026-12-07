@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Product } from "@/types/product";
-import ProductActionButton, { isKnifeProduct } from "@/components/Product/ProductActionButton";
+import ProductActionButton, { isPurchasableProduct } from "@/components/Product/ProductActionButton";
 
 interface Props {
   product: Product;
@@ -25,7 +25,7 @@ export default function ProductCard({ product }: any) {
             </h3>
             </Link>
             <div className="price-add-cart flex justify-between items-center mt-5">
-                {isKnifeProduct(product) && <span className="prd-price font-bold text-3xl">
+                {isPurchasableProduct(product) && <span className="prd-price font-bold text-3xl">
                     {new Intl.NumberFormat("ar-AE", {
                         style: "currency",
                         currency: "AED",

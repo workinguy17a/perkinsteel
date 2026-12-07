@@ -28,6 +28,7 @@ query GetCategoryProducts(
           }
     description
     acfProductCategory {
+      shortTitle
       categoryBanner {
         node {
           sourceUrl
@@ -88,6 +89,54 @@ query GetCategoryProducts(
           regularPrice
           salePrice
         }
+      }
+    }
+  }
+}
+`;
+
+// Fetch category fields without resolving the products connection. This is
+// useful for categories containing WooCommerce extension product types that
+// are not registered in the site's WPGraphQL schema.
+export const GET_CATEGORY_METADATA = `
+query GetCategoryMetadata($slug: ID!) {
+  productCategory(id: $slug, idType: SLUG) {
+    databaseId
+    name
+    slug
+    description
+    parent {
+      node {
+        slug
+        acfProductCategory {
+          categoryBanner {
+            node {
+              sourceUrl
+              altText
+            }
+          }
+        }
+      }
+    }
+    acfProductCategory {
+      shortTitle
+      categoryBanner {
+        node {
+          sourceUrl
+          altText
+        }
+      }
+      categoryContent
+      categoryFaq {
+        catQuestion
+        catAnswer
+      }
+      faqTitle
+      faqSubText
+      faqCta {
+        title
+        url
+        target
       }
     }
   }
