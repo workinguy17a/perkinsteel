@@ -2940,7 +2940,7 @@ h3 {
 
 .hos-section .section-title {
     margin-bottom: 32px;
-    text-align: center;
+    /*text-align: center;*/
 }
 
 .hos-section .section-eyebrow {
@@ -3182,9 +3182,11 @@ h3 {
     }
 
     .hos-section .section-title h3,.industry-section .section-title h3 {
-        font-size: clamp(30px, 8vw, 38px);
+        font-size: clamp(24px, 7vw, 30px);margin-bottom: 15px;
     }
-
+    .section-title {
+        width: 80%;
+    }
 
     .hos-wrap h4 {
         bottom: 22px;
