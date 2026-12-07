@@ -1210,13 +1210,6 @@ const formatPrice = (
               Payment Method
             </h3>
 
-            {String(cart?.totals?.currency_code ?? "AED").toUpperCase() === "AED" && (
-              <p className="checkout-payment-description">
-                PayPal checkout is unavailable for AED orders. Choose bank transfer or cash on delivery.
-              </p>
-            )}
-
-
             {paymentMethods.length === 0 ? (
 
               <p className="checkout-no-payment">
