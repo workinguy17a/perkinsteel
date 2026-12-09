@@ -4,7 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Product } from "@/types/product";
-import ProductActionButton, { isPurchasableProduct } from "./ProductActionButton";
+import ProductActionButton, {
+    isGiftCardProduct,
+    isPurchasableProduct,
+} from "./ProductActionButton";
 
 
 interface Props {
@@ -23,7 +26,9 @@ export default function ProductCard({
 
 
     return (
-        <div className="product-card">
+        <div
+            className={`product-card${isGiftCardProduct(product) ? " is-gift-card" : ""}`}
+        >
 
             {/* IMAGE */}
             <div className="product-image">
