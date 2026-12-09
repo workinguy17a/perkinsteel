@@ -3,9 +3,35 @@ import { NextResponse } from "next/server";
 const WORDPRESS_URL =
   process.env.WORDPRESS_URL || "https://admin.perkinssteel.com";
 
-export async function submitContactForm(request: Request, formId: string) {
+export async function submitContactForm(
+  request: Request,
+  formId: string,
+  { includePageUrl = false }: { includePageUrl?: boolean } = {}
+) {
   try {
     const formData = await request.formData();
+
+    if (includePageUrl) {
+      const submittedPageUrl = formData.get("_url");
+      const originHeader = request.headers.get("origin");
+
+      if (typeof submittedPageUrl === "string" && originHeader) {
+        try {
+          const pageUrl = new URL(submittedPageUrl);
+          const requestOrigin = new URL(originHeader).origin;
+
+          if (pageUrl.origin === requestOrigin) {
+            formData.set("_url", pageUrl.toString());
+          } else {
+            formData.delete("_url");
+          }
+        } catch {
+          formData.delete("_url");
+        }
+      } else {
+        formData.delete("_url");
+      }
+    }
 
     if (!/^\d+$/.test(formId)) {
       return NextResponse.json(

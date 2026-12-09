@@ -12,11 +12,13 @@ import { useRouter } from "next/navigation";
 interface ContactFormProps {
   initialMessage?: string;
   endpoint?: string;
+  includePageUrl?: boolean;
 }
 
 export default function ContactForm({
   initialMessage = "",
   endpoint = "/api/contact",
+  includePageUrl = false,
 }: ContactFormProps) {
   const router = useRouter();
   const [loading, setLoading] =
@@ -38,6 +40,10 @@ export default function ContactForm({
     try {
       const formData =
         new FormData(form);
+
+      if (includePageUrl) {
+        formData.set("_url", window.location.href);
+      }
 
       const response = await fetch(
         endpoint,

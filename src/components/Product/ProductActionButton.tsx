@@ -149,6 +149,7 @@ export default function ProductActionButton({
             <p>Share your details and our team will get back to you.</p>
             <ContactForm
               endpoint="/api/product-enquiry"
+              includePageUrl
               initialMessage={`I would like to enquire about ${product.name} (SKU: ${product.sku || "not provided"}).`}
             />
           </section>
