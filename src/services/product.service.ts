@@ -95,7 +95,9 @@ async function getStoreApiProducts(
 ): Promise<Product[]> {
   const products: any[] = [];
   const perPage = Math.min(first, 100);
-  const pageCount = Math.ceil(first / perPage);
+  const pageCount = Number.isFinite(first)
+    ? Math.ceil(first / perPage)
+    : Number.POSITIVE_INFINITY;
 
   for (let page = 1; page <= pageCount; page += 1) {
     const url = new URL(`${WOOCOMMERCE_STORE_API}/products`);
@@ -236,7 +238,7 @@ class ProductService {
 
   async getProductsByCategory(
     slug: string,
-    first = 500
+    first = Number.POSITIVE_INFINITY
   ) {
     const pageSize = Math.min(first, 100);
     let data: any;

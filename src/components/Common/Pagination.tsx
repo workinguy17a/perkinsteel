@@ -13,37 +13,73 @@ export default function Pagination({
 }: PaginationProps) {
   if (totalPages <= 1) return null;
 
-  const pages = Array.from(
-    { length: totalPages },
-    (_, index) => index + 1
-  );
+  const pageSet = new Set<number>([
+    1,
+    2,
+    3,
+    totalPages - 2,
+    totalPages - 1,
+    totalPages,
+    currentPage - 1,
+    currentPage,
+    currentPage + 1,
+  ]);
+  const pages = [...pageSet]
+    .filter((page) => page >= 1 && page <= totalPages)
+    .sort((a, b) => a - b);
+  const paginationItems: Array<number | "ellipsis"> = [];
+
+  pages.forEach((page, index) => {
+    if (index > 0) {
+      const gap = page - pages[index - 1];
+      if (gap === 2) paginationItems.push(page - 1);
+      if (gap > 2) paginationItems.push("ellipsis");
+    }
+    paginationItems.push(page);
+  });
+
+  const buttonClass =
+    "inline-flex h-10 min-w-10 items-center justify-center rounded-md border px-3 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b40000] disabled:cursor-not-allowed disabled:opacity-45";
 
   return (
-    <nav className="mt-10 flex items-center justify-center gap-2">
+    <nav
+      aria-label="Pagination"
+      className="mt-10 flex flex-wrap items-center justify-center gap-2"
+    >
 
       {/* Previous */}
       <button
         type="button"
         disabled={currentPage === 1}
         onClick={() => onPageChange?.(currentPage - 1)}
-        className="rounded-md border border-gray-300 px-4 py-2 disabled:cursor-not-allowed disabled:opacity-50 hover:border-[#FE6B35]"
+        className={`${buttonClass} border-gray-300 bg-white text-[#171717] hover:border-[#b40000] hover:bg-black hover:text-white`}
       >
         Previous
       </button>
 
       {/* Page Numbers */}
-      {pages.map((page) => (
+      {paginationItems.map((item, index) => item === "ellipsis" ? (
+        <span
+          key={`ellipsis-${index}`}
+          aria-hidden="true"
+          className="px-1 text-sm font-semibold text-[#555]"
+        >
+          …
+        </span>
+      ) : (
         <button
-          key={page}
+          key={item}
           type="button"
-          onClick={() => onPageChange?.(page)}
-          className={`h-10 w-10 rounded-md transition ${
-            currentPage === page
-              ? "bg-[#FE6B35] text-white"
-              : "border border-gray-300 hover:border-[#FE6B35]"
+          aria-current={currentPage === item ? "page" : undefined}
+          aria-label={`Page ${item}`}
+          onClick={() => onPageChange?.(item)}
+          className={`${buttonClass} ${
+            currentPage === item
+              ? "border-[#b40000] bg-[#b40000] font-semibold text-white"
+              : "border-gray-300 bg-white text-[#171717] hover:border-[#b40000] hover:bg-black hover:text-white"
           }`}
         >
-          {page}
+          {item}
         </button>
       ))}
 
@@ -52,7 +88,7 @@ export default function Pagination({
         type="button"
         disabled={currentPage === totalPages}
         onClick={() => onPageChange?.(currentPage + 1)}
-        className="rounded-md border border-gray-300 px-4 py-2 disabled:cursor-not-allowed disabled:opacity-50 hover:border-[#FE6B35]"
+        className={`${buttonClass} border-gray-300 bg-white text-[#171717] hover:border-[#b40000] hover:bg-black hover:text-white`}
       >
         Next
       </button>
