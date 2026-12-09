@@ -5,3 +5,56 @@
 @import "./pages/woocommerce.css";
 @import "./pages/cart.css";
 @import "./pages/checkout.css";
+.wordpress-content-page {
+    padding: 56px 16px 72px;
+    background: #fff;
+}
+
+.wordpress-content-page__body {
+    max-width: 1200px;
+    margin: 0 auto;
+    color: #333;
+    font-size: 16px;
+    line-height: 1.75;
+}
+
+.wordpress-content-page__body h2,
+.wordpress-content-page__body h3,
+.wordpress-content-page__body h4 {
+    margin: 1.8em 0 0.65em;
+    color: #171717;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.wordpress-content-page__body h2 {
+    font-size: 30px;
+}
+
+.wordpress-content-page__body h3 {
+    font-size: 23px;
+}
+
+.wordpress-content-page__body p,
+.wordpress-content-page__body ul,
+.wordpress-content-page__body ol {
+    margin: 0 0 1.1em;
+}
+
+.wordpress-content-page__body ul,
+.wordpress-content-page__body ol {
+    padding-left: 1.5em;
+}
+
+.wordpress-content-page__body ul {
+    list-style: disc;
+}
+
+.wordpress-content-page__body ol {
+    list-style: decimal;
+}
+
+.wordpress-content-page__body a {
+    color: #b40000;
+    text-decoration: underline;
+}

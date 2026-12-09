@@ -1,11 +1,16 @@
 import Link from "next/link";
 import { getMenu } from "@/lib/getMenu";
 import { OptionsService } from "@/services/options.service";
+import { LegalPagesService } from "@/services/legal-pages.service";
 
 export default async function Footer() {
     const global =
     await OptionsService.getGlobalOptions();
     const data: any = await getMenu();
+    const policyPages = await LegalPagesService.getPolicyPages().catch((error) => {
+        console.error("Unable to load policy page links:", error);
+        return [];
+    });
 
     const menus = data?.menus?.nodes || [];
     const lmenu = menus[1];
@@ -13,6 +18,26 @@ export default async function Footer() {
 
     const leftItems = lmenu?.menuItems?.nodes || [];
     const rightItems = catmenu?.menuItems?.nodes || [];
+
+    const findPagePath = (matches: (title: string) => boolean, fallback: string) =>
+        policyPages.find((page) => matches(page.title.toLowerCase()))?.uri || fallback;
+
+    const agePolicyPath = findPagePath(
+        (title) => title.includes("age") && title.includes("policy"),
+        "/age-policy"
+    );
+    const termsPath = findPagePath(
+        (title) => title.includes("terms") && (title.includes("condition") || title.includes("service")),
+        "/terms-and-conditions"
+    );
+    const refundPath = findPagePath(
+        (title) => title.includes("refund") || title.includes("return"),
+        "/refund_returns"
+    );
+    const privacyPath = findPagePath(
+        (title) => title.includes("privacy"),
+        "/privacy-policy"
+    );
   return (
     
     <footer className="site-footer bg-black text-white">
@@ -185,21 +210,21 @@ export default async function Footer() {
                     <ul>
 
                         <li>
-                            <a href="#">
+                            <Link href={agePolicyPath}>
                                 Age Policy
-                            </a>
+                            </Link>
                         </li>
 
                         <li>
-                            <a href="#">
-                                Terms of Service
-                            </a>
+                            <Link href={termsPath}>Terms and Conditions</Link>
                         </li>
 
                         <li>
-                            <a href="#">
-                                Return and Refund Policy
-                            </a>
+                            <Link href={refundPath}>Refund and Returns Policy</Link>
+                        </li>
+
+                        <li>
+                            <Link href={privacyPath}>Privacy Policy</Link>
                         </li>
 
                     </ul>
