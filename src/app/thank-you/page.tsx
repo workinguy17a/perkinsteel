@@ -1,21 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import InnerBanner from "@/components/Common/InnerBanner/InnerBanner";
+import { ThankYouService } from "@/services/thank-you.service";
 
-export const metadata: Metadata = {
-  title: "Thank You | Perkin Steel",
-  description: "Your message has been sent to the Perkin Steel team.",
-};
+export const dynamic = "force-dynamic";
 
-export default function ThankYouPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await ThankYouService.getPage();
+
+  return {
+    title: `${page.title} | Perkin Steel`,
+    description: "Your message has been sent to the Perkin Steel team.",
+  };
+}
+
+export default async function ThankYouPage() {
+  const page = await ThankYouService.getPage();
+
   return (
     <>
       <InnerBanner
-        title="Thank You"
-        description="Your message has been sent successfully."
+        title={page.bannerTitle}
+        description={page.bannerText}
+        image={page.bannerImage.url}
         breadcrumbs={[
           { label: "Home", href: "/" },
-          { label: "Thank You" },
+          { label: page.title },
         ]}
       />
 
@@ -53,12 +63,19 @@ export default function ThankYouPage() {
                 Message received
               </p>
               <h1 className="mt-3 text-3xl font-bold text-[#171717] sm:text-4xl">
-                Thank you for contacting us
+                {page.title}
               </h1>
-              <p className="mx-auto mt-4 max-w-xl leading-7 text-gray-600">
-                Your message has been sent successfully. Our team will get back
-                to you as soon as possible.
-              </p>
+              {page.content ? (
+                <div
+                  className="mx-auto mt-4 max-w-xl leading-7 text-gray-600"
+                  dangerouslySetInnerHTML={{ __html: page.content }}
+                />
+              ) : (
+                <p className="mx-auto mt-4 max-w-xl leading-7 text-gray-600">
+                  Your message has been sent successfully. Our team will get
+                  back to you as soon as possible.
+                </p>
+              )}
 
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link

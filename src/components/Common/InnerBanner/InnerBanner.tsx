@@ -11,6 +11,7 @@ export default function InnerBanner({
   actions,
   className,
 }: InnerBannerProps) {
+  const bannerTitle = title?.trim() || breadcrumbs.at(-1)?.label;
 
   return (
   <section
@@ -38,9 +39,9 @@ export default function InnerBanner({
                           <Breadcrumb items={breadcrumbs} />
                       </div>
 
-                      {title && (
+                      {bannerTitle && (
                           <h1 className="inner-banner-animate inner-banner-delay-2">
-                              {title}
+                              {bannerTitle}
                           </h1>
                       )}
 
