@@ -5,6 +5,7 @@ import {
   FormEvent,
   useState,
 } from "react";
+import { useRouter } from "next/navigation";
 
 
 
@@ -15,14 +16,12 @@ interface ContactFormProps {
 export default function ContactForm({
   initialMessage = "",
 }: ContactFormProps) {
+  const router = useRouter();
   const [loading, setLoading] =
     useState(false);
 
   const [message, setMessage] =
     useState("");
-
-  const [success, setSuccess] =
-    useState(false);
 
   const handleSubmit = async (
     event: FormEvent<HTMLFormElement>
@@ -33,7 +32,6 @@ export default function ContactForm({
 
     setLoading(true);
     setMessage("");
-    setSuccess(false);
 
     try {
       const formData =
@@ -60,7 +58,6 @@ export default function ContactForm({
       // CF7 can return HTTP 200 with a
       // validation/spam status, so check it.
       if (data.status !== "mail_sent") {
-        setSuccess(false);
         setMessage(
           data.message ||
             "Please check your details."
@@ -68,13 +65,9 @@ export default function ContactForm({
         return;
       }
 
-      setSuccess(true);
-      setMessage(data.message);
-
       form.reset();
+      router.push("/thank-you");
     } catch (error) {
-      setSuccess(false);
-
       setMessage(
         error instanceof Error
           ? error.message
@@ -144,13 +137,7 @@ export default function ContactForm({
       </button>
 
       {message && (
-        <p
-          className={
-            success
-              ? "text-sm text-green-600"
-              : "text-sm text-red-600"
-          }
-        >
+        <p className="text-sm text-red-600">
           {message}
         </p>
       )}
