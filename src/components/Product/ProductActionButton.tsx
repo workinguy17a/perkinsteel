@@ -148,6 +148,7 @@ export default function ProductActionButton({
             <h2 id="product-enquiry-title">Enquire about {product.name}</h2>
             <p>Share your details and our team will get back to you.</p>
             <ContactForm
+              endpoint="/api/product-enquiry"
               initialMessage={`I would like to enquire about ${product.name} (SKU: ${product.sku || "not provided"}).`}
             />
           </section>

@@ -11,10 +11,12 @@ import { useRouter } from "next/navigation";
 
 interface ContactFormProps {
   initialMessage?: string;
+  endpoint?: string;
 }
 
 export default function ContactForm({
   initialMessage = "",
+  endpoint = "/api/contact",
 }: ContactFormProps) {
   const router = useRouter();
   const [loading, setLoading] =
@@ -38,7 +40,7 @@ export default function ContactForm({
         new FormData(form);
 
       const response = await fetch(
-        "/api/contact",
+        endpoint,
         {
           method: "POST",
           body: formData,
