@@ -7,6 +7,7 @@ import {
 } from "react";
 
 import CartService from "@/services/cart.service";
+import { AuthService } from "@/services/auth.service";
 import InnerBanner from "@/components/Common/InnerBanner/InnerBanner";
 import Link from "next/link";
 import CouponForm from "@/components/Cart/CouponForm";
@@ -419,6 +420,32 @@ useEffect(() => {
       const shippingAddress = shippingAddressFromForm;
       const billingAddress = billingAddressFromForm;
 
+      if (!selectedPaymentMethod) {
+        throw new Error("Please select a payment method");
+      }
+
+      if (createAccount) {
+        try {
+          await AuthService.register({
+            firstName: form.first_name,
+            lastName: form.last_name,
+            email: form.email,
+            password: accountPassword,
+          });
+        } catch (registrationError) {
+          // If the customer already exists (for example, after an earlier
+          // checkout attempt), sign them in with the password they entered.
+          try {
+            await AuthService.login(form.email, accountPassword);
+          } catch {
+            throw registrationError;
+          }
+        }
+        setCustomerLoggedIn(true);
+        setCreateAccount(false);
+        setAccountPassword("");
+      }
+
       try {
         const customerResponse = await fetch(
           "/api/account/customer",
@@ -455,18 +482,6 @@ useEffect(() => {
         );
       }
 
-      if (
-        !selectedPaymentMethod
-      ) {
-        setError(
-          "Please select a payment method"
-        );
-
-        setPlacingOrder(false);
-
-        return;
-      }
-
       const result =
         await CartService.checkout({
           billing_address:
@@ -481,9 +496,7 @@ useEffect(() => {
 
           customer_note: orderNotes,
 
-          create_account: createAccount,
-
-          ...(createAccount ? { customer_password: accountPassword } : {}),
+          create_account: false,
 
           expected_total:
             cart?.totals
