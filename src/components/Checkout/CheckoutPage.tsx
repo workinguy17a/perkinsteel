@@ -7,12 +7,12 @@ import {
 } from "react";
 
 import CartService from "@/services/cart.service";
-import { useRouter } from "next/navigation";
 import InnerBanner from "@/components/Common/InnerBanner/InnerBanner";
+import Link from "next/link";
+import CouponForm from "@/components/Cart/CouponForm";
 
 export default function CheckoutPage() {
 
-  const router = useRouter();
   const [cart, setCart] =
   useState<any>(null);
 
@@ -52,6 +52,19 @@ const [form, setForm] =
     email: "",
     phone: "",
   });
+
+const [shippingForm, setShippingForm] = useState({
+  first_name: "", last_name: "", company: "", address_1: "", address_2: "",
+  city: "", state: "", postcode: "", country: "US",
+});
+const [shipToDifferentAddress, setShipToDifferentAddress] = useState(false);
+const [createAccount, setCreateAccount] = useState(false);
+const [customerLoggedIn, setCustomerLoggedIn] = useState(false);
+const [accountPassword, setAccountPassword] = useState("");
+const [orderNotes, setOrderNotes] = useState("");
+
+const checkoutFormStorageKey = "perkin_checkout_details";
+const [checkoutFormHydrated, setCheckoutFormHydrated] = useState(false);
 
 const selectedCountry =
   countries.find(
@@ -98,10 +111,30 @@ const states =
 
       setCart(cartData);
 
+      let savedForm: Partial<typeof form> = {};
+      try {
+        const storedForm = sessionStorage.getItem(checkoutFormStorageKey);
+        if (storedForm) {
+          const saved = JSON.parse(storedForm);
+          savedForm = saved.form ?? saved;
+          if (saved.shippingForm) setShippingForm((current) => ({ ...current, ...saved.shippingForm }));
+          setShipToDifferentAddress(Boolean(saved.shipToDifferentAddress));
+          setCreateAccount(Boolean(saved.createAccount) && !customerData?.authenticated);
+          setOrderNotes(saved.orderNotes ?? "");
+        }
+      } catch (storageError) {
+        console.warn("Unable to restore checkout details:", storageError);
+      }
+
+      if (Object.keys(savedForm).length) {
+        setForm((current) => ({ ...current, ...savedForm }));
+      }
+
       if (
         customerData?.authenticated &&
         customerData?.customer
       ) {
+        setCustomerLoggedIn(true);
         const customer =
           customerData.customer;
 
@@ -118,43 +151,43 @@ const states =
             billing.first_name ||
             shipping.first_name ||
             customer.first_name ||
-            "",
+            current.first_name,
 
           last_name:
             billing.last_name ||
             shipping.last_name ||
             customer.last_name ||
-            "",
+            current.last_name,
 
           company:
             billing.company ||
             shipping.company ||
-            "",
+            current.company,
 
           address_1:
             billing.address_1 ||
             shipping.address_1 ||
-            "",
+            current.address_1,
 
           address_2:
             billing.address_2 ||
             shipping.address_2 ||
-            "",
+            current.address_2,
 
           city:
             billing.city ||
             shipping.city ||
-            "",
+            current.city,
 
           state:
             billing.state ||
             shipping.state ||
-            "",
+            current.state,
 
           postcode:
             billing.postcode ||
             shipping.postcode ||
-            "",
+            current.postcode,
 
           country:
             billing.country ||
@@ -164,10 +197,10 @@ const states =
           email:
             billing.email ||
             customer.email ||
-            "",
+            current.email,
 
           phone:
-            billing.phone || "",
+            billing.phone || current.phone,
         }));
       }
 
@@ -212,12 +245,28 @@ const states =
         "Unable to load checkout"
       );
     } finally {
+      setCheckoutFormHydrated(true);
       setLoading(false);
     }
   };
 
   loadCheckout();
 }, []);
+
+useEffect(() => {
+  if (!checkoutFormHydrated) return;
+  try {
+    sessionStorage.setItem(checkoutFormStorageKey, JSON.stringify({
+      form,
+      shippingForm,
+      shipToDifferentAddress,
+      createAccount,
+      orderNotes,
+    }));
+  } catch (storageError) {
+    console.warn("Unable to save checkout details:", storageError);
+  }
+}, [form, shippingForm, shipToDifferentAddress, createAccount, orderNotes, checkoutFormHydrated]);
   
 
   const handleChange = (
@@ -240,11 +289,31 @@ const states =
   }));
 };
 
-  const updateWooCustomer = async () => {
-  try {
-    setError("");
+const handleShippingChange = (name: string, value: string) => {
+  setShippingForm((current) => ({
+    ...current,
+    [name]: value,
+    ...(name === "country" ? { state: "" } : {}),
+  }));
+};
 
-    const shippingAddress = {
+const billingAddressFromForm = {
+  first_name: form.first_name,
+  last_name: form.last_name,
+  company: form.company,
+  address_1: form.address_1,
+  address_2: form.address_2,
+  city: form.city,
+  state: form.state,
+  postcode: form.postcode,
+  country: form.country,
+  email: form.email,
+  phone: form.phone,
+};
+
+const shippingAddressFromForm = shipToDifferentAddress
+  ? shippingForm
+  : {
       first_name: form.first_name,
       last_name: form.last_name,
       company: form.company,
@@ -256,16 +325,14 @@ const states =
       country: form.country,
     };
 
-    const billingAddress = {
-      ...shippingAddress,
-      email: form.email,
-      phone: form.phone,
-    };
+  const updateWooCustomer = async () => {
+  try {
+    setError("");
 
     const updatedCart =
       await CartService.updateCustomer(
-        billingAddress,
-        shippingAddress
+        billingAddressFromForm,
+        shippingAddressFromForm
       );
 
     setCart(updatedCart);
@@ -284,6 +351,7 @@ const states =
 };
 
 useEffect(() => {
+  const shippingStates = countries.find((country: any) => country.code === shippingAddressFromForm.country)?.states ?? [];
   const hasRequiredAddress =
     form.first_name &&
     form.last_name &&
@@ -294,7 +362,16 @@ useEffect(() => {
     (
       states.length === 0 ||
       form.state
-    );
+    ) &&
+    (!shipToDifferentAddress || (
+      shippingAddressFromForm.first_name &&
+      shippingAddressFromForm.last_name &&
+      shippingAddressFromForm.address_1 &&
+      shippingAddressFromForm.city &&
+      shippingAddressFromForm.postcode &&
+      shippingAddressFromForm.country &&
+      (shippingStates.length === 0 || shippingAddressFromForm.state)
+    ));
 
   if (!hasRequiredAddress) {
     return;
@@ -311,12 +388,17 @@ useEffect(() => {
 }, [
   form.first_name,
   form.last_name,
+  form.email,
+  form.phone,
   form.address_1,
   form.address_2,
   form.city,
   form.state,
   form.postcode,
   form.country,
+  shippingForm,
+  shipToDifferentAddress,
+  countries,
 ]);
 
   const handleSubmit = async (
@@ -328,27 +410,14 @@ useEffect(() => {
       setError("");
       setPlacingOrder(true);
 
-      const shippingAddress = {
-        first_name:
-          form.first_name,
-        last_name:
-          form.last_name,
-        company: form.company,
-        address_1:
-          form.address_1,
-        address_2:
-          form.address_2,
-        city: form.city,
-        state: form.state,
-        postcode: form.postcode,
-        country: form.country,
-      };
+      if (createAccount && accountPassword.length < 8) {
+        setError("Choose a password with at least 8 characters to create your account.");
+        setPlacingOrder(false);
+        return;
+      }
 
-      const billingAddress = {
-        ...shippingAddress,
-        email: form.email,
-        phone: form.phone,
-      };
+      const shippingAddress = shippingAddressFromForm;
+      const billingAddress = billingAddressFromForm;
 
       try {
         const customerResponse = await fetch(
@@ -410,7 +479,11 @@ useEffect(() => {
 
           payment_data: [],
 
-          customer_note: "",
+          customer_note: orderNotes,
+
+          create_account: createAccount,
+
+          ...(createAccount ? { customer_password: accountPassword } : {}),
 
           expected_total:
             cart?.totals
@@ -582,6 +655,18 @@ const formatPrice = (
 
       <div className="checkout-details reveal fade-right">
 
+        {!customerLoggedIn && (
+          <div className="checkout-account-prompt">
+            <div>
+              <strong>Already have an account?</strong>
+              <p>Log in to use your saved customer details.</p>
+            </div>
+            <Link href="/login?redirect=%2Fcheckout">Log In</Link>
+            <span>New customer?</span>
+            <Link href="/register?redirect=%2Fcheckout">Create an account</Link>
+          </div>
+        )}
+
         {/* CONTACT */}
 
         <div className="checkout-section">
@@ -701,11 +786,10 @@ const formatPrice = (
             </span>
 
             <div>
-              <h2>Billing & Shipping Address</h2>
+              <h2>Billing Address</h2>
 
               <p>
-                Enter the address where your order
-                should be delivered.
+                Enter the billing details for your order.
               </p>
             </div>
 
@@ -911,6 +995,77 @@ const formatPrice = (
 
           </div>
 
+          {!customerLoggedIn && <div className="checkout-opt-in">
+            <label>
+              <input
+                type="checkbox"
+                checked={createAccount}
+                onChange={(event) => setCreateAccount(event.target.checked)}
+              />
+              <span>Create an account?</span>
+            </label>
+            {createAccount && (
+              <div className="checkout-account-password">
+                <label htmlFor="account_password">Create a password <span>*</span></label>
+                <input
+                  id="account_password"
+                  type="password"
+                  autoComplete="new-password"
+                  value={accountPassword}
+                  onChange={(event) => setAccountPassword(event.target.value)}
+                  minLength={8}
+                  required
+                  placeholder="At least 8 characters"
+                />
+              </div>
+            )}
+          </div>}
+
+        </div>
+
+        <div className="checkout-section checkout-shipping-section">
+          <label className="checkout-opt-in">
+            <input
+              type="checkbox"
+              checked={shipToDifferentAddress}
+              onChange={(event) => {
+                const checked = event.target.checked;
+                if (checked) {
+                  setShippingForm({
+                    first_name: form.first_name,
+                    last_name: form.last_name,
+                    company: form.company,
+                    address_1: form.address_1,
+                    address_2: form.address_2,
+                    city: form.city,
+                    state: form.state,
+                    postcode: form.postcode,
+                    country: form.country,
+                  });
+                }
+                setShipToDifferentAddress(checked);
+              }}
+            />
+            <span>Ship to a different address?</span>
+          </label>
+          {shipToDifferentAddress && (
+            <CheckoutAddressFields
+              prefix="shipping"
+              address={shippingForm}
+              countries={countries}
+              onChange={handleShippingChange}
+            />
+          )}
+          <div className="checkout-order-notes">
+            <label htmlFor="order_notes">Order notes <small>(optional)</small></label>
+            <textarea
+              id="order_notes"
+              value={orderNotes}
+              onChange={(event) => setOrderNotes(event.target.value)}
+              placeholder="Notes about your order, e.g. special notes for delivery."
+              rows={3}
+            />
+          </div>
         </div>
 
 
@@ -1184,6 +1339,13 @@ const formatPrice = (
             </div>
 
 
+            {Number(cart?.totals?.total_discount ?? 0) > 0 && (
+              <div className="checkout-total-row checkout-discount-row">
+                <span>Discount</span>
+                <strong>−{currency}{formatPrice(cart.totals.total_discount)}</strong>
+              </div>
+            )}
+
             <div className="checkout-grand-total">
 
               <span>Total</span>
@@ -1198,6 +1360,8 @@ const formatPrice = (
             </div>
 
           </div>
+
+          <CouponForm cart={cart} onCartChange={setCart} />
 
 
           {/* =========================================
@@ -1349,5 +1513,79 @@ const formatPrice = (
 
 </section>
 </>
+  );
+}
+
+function CheckoutAddressFields({
+  prefix,
+  address,
+  countries,
+  onChange,
+}: {
+  prefix: string;
+  address: Record<string, string>;
+  countries: any[];
+  onChange: (name: string, value: string) => void;
+}) {
+  const states = countries.find((country) => country.code === address.country)?.states ?? [];
+  const field = (name: string, label: string, placeholder: string, required = true, full = false) => (
+    <div className={`checkout-field${full ? " checkout-field-full" : ""}`} key={name}>
+      <label htmlFor={`${prefix}-${name}`}>
+        {label}{required ? <span>*</span> : <small>Optional</small>}
+      </label>
+      <input
+        id={`${prefix}-${name}`}
+        name={name}
+        value={address[name] ?? ""}
+        onChange={(event) => onChange(name, event.target.value)}
+        placeholder={placeholder}
+        required={required}
+      />
+    </div>
+  );
+
+  return (
+    <div className="checkout-fields checkout-shipping-fields">
+      {field("first_name", "First Name", "First Name")}
+      {field("last_name", "Last Name", "Last Name")}
+      {field("company", "Company", "Company Name", false, true)}
+      {field("address_1", "Street Address", "House number and street name", true, true)}
+      {field("address_2", "Apartment / Suite", "Apartment, suite, unit, etc.", false, true)}
+      {field("city", "City", "City")}
+      {field("postcode", "Postcode", "Postcode")}
+      <div className="checkout-field">
+        <label htmlFor={`${prefix}-country`}>Country<span>*</span></label>
+        <select
+          id={`${prefix}-country`}
+          value={address.country ?? ""}
+          onChange={(event) => onChange("country", event.target.value)}
+          required
+        >
+          <option value="">Select Country</option>
+          {countries.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}
+        </select>
+      </div>
+      <div className="checkout-field">
+        <label htmlFor={`${prefix}-state`}>State / Province{states.length ? <span>*</span> : <small>Optional</small>}</label>
+        {states.length ? (
+          <select
+            id={`${prefix}-state`}
+            value={address.state ?? ""}
+            onChange={(event) => onChange("state", event.target.value)}
+            required
+          >
+            <option value="">Select State / Province</option>
+            {states.map((state: any) => <option key={state.code} value={state.code}>{state.name}</option>)}
+          </select>
+        ) : (
+          <input
+            id={`${prefix}-state`}
+            value={address.state ?? ""}
+            onChange={(event) => onChange("state", event.target.value)}
+            placeholder="State / Province"
+          />
+        )}
+      </div>
+    </div>
   );
 }

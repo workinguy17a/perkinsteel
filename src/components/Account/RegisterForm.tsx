@@ -53,7 +53,8 @@ export default function RegisterForm() {
         password,
       });
 
-      router.push("/my-account");
+      const redirect = new URLSearchParams(window.location.search).get("redirect");
+      router.push(redirect?.startsWith("/") ? redirect : "/my-account");
       router.refresh();
     } catch (error) {
       setError(

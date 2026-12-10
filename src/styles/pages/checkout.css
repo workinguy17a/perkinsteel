@@ -2,6 +2,56 @@
    CHECKOUT PAGE
 ========================================================= */
 
+.checkout-account-prompt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-bottom: 24px;
+    padding: 16px 18px;
+    border: 1px solid #dedede;
+    background: #fafafa;
+    color: #181818;
+    font-size: 14px;
+}
+.checkout-account-prompt > div { flex: 1 1 100%; }
+.checkout-account-prompt p { margin: 4px 0 0; color: #666; }
+.checkout-account-prompt a { color: #b40000; font-weight: 600; text-decoration: underline; }
+.checkout-opt-in { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 22px; color: #171717; font-size: 15px; }
+.checkout-opt-in > label { display: flex; align-items: center; gap: 9px; }
+.checkout-opt-in input[type="checkbox"] { width: 16px; height: 16px; accent-color: #b40000; }
+.checkout-account-password { flex: 1 1 100%; max-width: 420px; margin-top: 8px; }
+.checkout-account-password label, .checkout-order-notes label { display: block; margin-bottom: 8px; color: #171717; font-size: 14px; font-weight: 600; }
+.checkout-account-password label span { color: #b40000; }
+.checkout-account-password input, .checkout-order-notes textarea { width: 100%; border: 1px solid #ccc; border-radius: 4px; padding: 12px; color: #171717; }
+.checkout-shipping-section { padding-top: 5px; }
+.checkout-shipping-section > .checkout-opt-in { margin: 0 0 18px; font-size: 20px; font-weight: 600; }
+.checkout-shipping-fields { margin: 0 0 20px; }
+.checkout-order-notes { margin-top: 18px; }
+.checkout-order-notes label small { color: #777; font-weight: 400; }
+.checkout-order-notes textarea { resize: vertical; min-height: 82px; }
+
+.coupon-form {
+    margin: 18px 0;
+    padding: 16px;
+    border: 1px solid #dedede;
+    border-radius: 8px;
+}
+.coupon-form h3 { margin: 0 0 10px; color: #181818; font-size: 15px; font-weight: 600; }
+.coupon-controls { display: flex; gap: 8px; }
+.coupon-form input { min-width: 0; flex: 1; height: 42px; padding: 0 12px; border: 1px solid #ccc; border-radius: 4px; color: #181818; }
+.coupon-form button { border: 0; border-radius: 4px; background: #b40000; padding: 0 14px; color: #fff; font-weight: 600; cursor: pointer; }
+.coupon-form button:disabled { cursor: not-allowed; opacity: .55; }
+.coupon-applied { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; color: #333; font-size: 13px; }
+.coupon-applied button { padding: 5px 9px; }
+.coupon-message { margin: 10px 0 0; color: #555; font-size: 13px; }
+.checkout-discount-row strong, .cart-discount-row strong { color: #16733a; }
+
+@media (max-width: 600px) {
+    .coupon-controls { flex-direction: column; }
+    .coupon-form button { min-height: 42px; }
+}
+
 .checkout-page {
     width: 100%;
 

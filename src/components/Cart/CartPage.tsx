@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import CartService from "@/services/cart.service";
 import InnerBanner from "@/components/Common/InnerBanner/InnerBanner";
+import CouponForm from "@/components/Cart/CouponForm";
 
 export default function CartPage() {
   const [cart, setCart] = useState<any>(null);
@@ -427,6 +428,15 @@ export default function CartPage() {
             </strong>
 
           </div>
+
+          {Number(cart.totals?.total_discount ?? 0) > 0 && (
+            <div className="cart-summary-row cart-discount-row">
+              <span>Discount</span>
+              <strong>−{currency}{formatPrice(cart.totals.total_discount)}</strong>
+            </div>
+          )}
+
+          <CouponForm cart={cart} onCartChange={setCart} />
 
 
           {/* CHECKOUT */}

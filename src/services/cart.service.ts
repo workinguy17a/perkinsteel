@@ -362,6 +362,38 @@ async selectShippingRate(
 
   return data;
 }
+
+async applyCoupon(code: string) {
+  return this.updateCoupon("applyCoupon", code);
+}
+
+async removeCoupon(code: string) {
+  return this.updateCoupon("removeCoupon", code);
+}
+
+private async updateCoupon(action: "applyCoupon" | "removeCoupon", code: string) {
+  const token = this.getStoredToken();
+  const response = await fetch("/api/cart", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { "Cart-Token": token } : {}),
+    },
+    body: JSON.stringify({ action, code }),
+    cache: "no-store",
+  });
+
+  const cart = await response.json();
+  const cartToken = response.headers.get("Cart-Token");
+  this.saveToken(cartToken);
+
+  if (!response.ok) {
+    throw new Error(cart?.message ?? "Unable to update coupon");
+  }
+
+  this.notifyCartUpdated(cart);
+  return cart;
+}
 }
 
 export default new CartService();

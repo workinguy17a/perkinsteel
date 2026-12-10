@@ -30,7 +30,8 @@ export default function LoginForm() {
 
       await AuthService.login(login.trim(), password);
 
-      router.push("/my-account");
+      const redirect = new URLSearchParams(window.location.search).get("redirect");
+      router.push(redirect?.startsWith("/") ? redirect : "/my-account");
       router.refresh();
     } catch (error) {
       setError(

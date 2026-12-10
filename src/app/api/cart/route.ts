@@ -151,6 +151,16 @@ export async function POST(request: Request) {
       };
     }
 
+    if (body.action === "applyCoupon") {
+      endpoint = "/cart/apply-coupon";
+      payload = { code: String(body.code ?? "").trim() };
+    }
+
+    if (body.action === "removeCoupon") {
+      endpoint = "/cart/remove-coupon";
+      payload = { code: String(body.code ?? "").trim() };
+    }
+
     if (!endpoint) {
       return Response.json(
         {
